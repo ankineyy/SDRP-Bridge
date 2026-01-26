@@ -1,99 +1,237 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend Bridge - NestJS API Gateway for Medusa JS
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A smart API Gateway/Bridge that proxies requests from NextJS Frontend to Medusa JS Backend with customizable middleware, guards, and interceptors.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Architecture
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
+```
+┌─────────────────┐     ┌──────────────────────────────────┐     ┌─────────────────┐
+│  NextJS Frontend│────▶│      NestJS Bridge Gateway       │────▶│  Medusa Backend │
+│                 │     │                                  │     │                 │
+│  localhost:3000 │     │  localhost:3001                  │     │  localhost:9000 │
+└─────────────────┘     └──────────────────────────────────┘     └─────────────────┘
+                              │
+                              ├── Guards (IP, Agent, Auth)
+                              ├── Interceptors (Rate Limit, Logging, Cache)
+                              ├── Custom Controllers (Cart, Product, ...)
+                              └── Catch-all Proxy Controller
 ```
 
-## Compile and run the project
+## Features
 
-```bash
-# development
-$ npm run start
+- 🔒 **Security Guards**: IP Whitelist, User Agent validation, Authentication
+- ⚡ **Rate Limiting**: In-memory rate limiter with per-IP-per-path tracking
+- 📝 **Request Logging**: Comprehensive request/response logging with sensitive data redaction
+- 💾 **Response Caching**: In-memory cache for GET requests
+- 🔄 **Dynamic Proxy**: Catch-all proxy for pass-through endpoints
+- 🛠️ **Custom Logic**: Per-module customization with typed DTOs
+- 📦 **Modular Design**: Easy to add new Medusa modules
+- ✨ **Global Response Transform**: Automatic wrapping of responses in standard format
+  ```json
+  {
+    "status": "success",
+    "message": "Thành công",
+    "data": { ... }
+  }
+  ```
 
-# watch mode
-$ npm run start:dev
+## Project Structure
 
-# production mode
-$ npm run start:prod
+```
+src/
+├── main.ts                    # Application entry point
+├── app.module.ts              # Root module
+├── config/                    # Configuration files
+│   ├── medusa.config.ts       # Medusa connection settings
+│   ├── security.config.ts     # Security settings
+│   └── rate-limit.config.ts   # Rate limiting settings
+├── common/                    # Shared utilities
+│   ├── decorators/            # Custom decorators (@Public, @Proxy, etc.)
+│   ├── exceptions/            # Exception filters
+│   ├── interfaces/            # TypeScript interfaces
+│   └── utils/                 # Utility functions
+├── core/                      # Core bridge infrastructure
+│   ├── guards/                # Security guards
+│   ├── interceptors/          # Request/response interceptors
+│   ├── medusa/                # Medusa HTTP client
+│   └── proxy/                 # Proxy engine & route registry
+├── modules/                   # Domain-specific modules
+│   ├── cart/                  # Cart module (custom logic example)
+│   └── product/               # Product module (pass-through example)
+└── health/                    # Health check endpoints
 ```
 
-## Run tests
+## Quick Start
+
+### 1. Install Dependencies
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 2. Configure Environment
 
 ```bash
-$ npm install -g mau
-$ mau deploy
+cp .env.example .env
+# Edit .env with your settings
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 3. Run Development Server
 
-## Resources
+```bash
+npm run start:dev
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+### 4. Test Health Endpoint
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+curl http://localhost:3001/health
+```
 
-## Support
+## Environment Variables
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | Bridge server port | `3001` |
+| `MEDUSA_BACKEND_URL` | Medusa backend URL | `http://localhost:9000` |
+| `MEDUSA_API_KEY` | Medusa publishable API key | - |
+| `IP_WHITELIST` | Comma-separated allowed IPs | - |
+| `ENABLE_IP_CHECK` | Enable IP whitelist | `false` |
+| `RATE_LIMIT_TTL` | Rate limit window (seconds) | `60` |
+| `RATE_LIMIT_MAX` | Max requests per window | `100` |
 
-## Stay in touch
+## Adding a New Module
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+1. Create module folder:
+```
+src/modules/customer/
+├── customer.module.ts
+├── customer.controller.ts
+├── customer.service.ts
+├── dto/
+│   └── *.dto.ts
+└── index.ts
+```
+
+2. Add to `src/modules/index.ts`:
+```typescript
+export * from './customer';
+```
+
+3. Import in `src/app.module.ts`:
+```typescript
+import { CustomerModule } from './modules';
+
+@Module({
+  imports: [
+    // ...
+    CustomerModule,
+  ],
+})
+```
+
+## Custom vs Pass-through Routes
+
+### Custom Route (with business logic)
+```typescript
+@Post(':id/line-items')
+async addLineItem(@Param('id') cartId: string, @Body() dto: AddLineItemDto) {
+  // Custom validation, transformation, logging
+  return this.cartService.addLineItem(cartId, dto);
+}
+```
+
+### Pass-through Route (direct proxy)
+```typescript
+@Get('*')
+async proxyAll(@Req() req: Request, @Res() res: Response) {
+  await this.proxyService.forwardToMedusa(req, res);
+}
+```
+
+## Global Response Transformation
+
+Tất cả responses từ controllers sẽ tự động được wrap trong format chuẩn:
+
+```json
+{
+  "status": "success",
+  "message": "Thành công",
+  "data": {
+    // Your actual response data
+  }
+}
+```
+
+### Skip Global Interceptors
+
+Đối với controllers cần trả raw response (như proxy controllers), sử dụng `@SkipGlobalInterceptors()`:
+
+```typescript
+// Skip cho cả controller
+@Controller('store')
+@SkipGlobalInterceptors()
+export class StoreProxyController {
+  @All('*')
+  async proxyAll(@Req() req, @Res() res) {
+    // Response sẽ không bị transform
+    await this.proxyService.forwardToMedusa(req, res);
+  }
+}
+
+// Hoặc skip cho từng method
+@Controller('store/carts')
+export class CartController {
+  @Get(':id')
+  @SkipGlobalInterceptors() // Chỉ method này skip transform
+  async getCart(@Param('id') id: string) {
+    return this.cartService.getCart(id);
+  }
+}
+```
+
+**Khi nào nên skip:**
+- ✅ Proxy controllers (trả response trực tiếp từ Medusa)
+- ✅ File downloads, streaming responses
+- ✅ Webhooks cần exact response format
+- ❌ Các API endpoints thông thường (để có consistent response format)
+
+## API Endpoints
+
+### Health
+- `GET /health` - Health check
+- `GET /health/ready` - Readiness probe
+- `GET /health/live` - Liveness probe
+
+### Store API (proxied from Medusa)
+- `GET /store/products` - List products
+- `GET /store/products/:id` - Get product
+- `POST /store/carts` - Create cart
+- `POST /store/carts/:id/line-items` - Add item to cart
+- ... (all other Medusa endpoints)
+
+### Admin API (proxied from Medusa)
+- `ALL /admin/*` - All admin endpoints
+
+## Scripts
+
+```bash
+# Development
+npm run start:dev
+
+# Build
+npm run build
+
+# Production
+npm run start:prod
+
+# Lint
+npm run lint
+
+# Test
+npm run test
+```
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED - Private project
