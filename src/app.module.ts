@@ -27,11 +27,9 @@ import { HealthModule } from './health';
       cache: true,
     }),
 
-    // Core bridge infrastructure
-    CoreModule,
-
     // Feature modules (domain-specific logic)
-    // Order matters: specific controllers before catch-all proxy
+    // IMPORTANT: Must be imported BEFORE CoreModule
+    // so specific routes match before catch-all proxy
     CartModule,
     ProductModule,
     // Add more modules here as needed:
@@ -39,6 +37,10 @@ import { HealthModule } from './health';
     // OrderModule,
     // PaymentModule,
     // ShippingModule,
+
+    // Core bridge infrastructure (contains catch-all proxy controllers)
+    // MUST be imported AFTER feature modules
+    CoreModule,
 
     // Health checks
     HealthModule,

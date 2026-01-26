@@ -33,7 +33,7 @@ async function bootstrap() {
   // Enable raw body for webhooks (if needed)
   // app.useBodyParser('raw', { limit: '10mb', type: 'application/json' });
 
-  const port = process.env.PORT ?? 3001;
+  const port = process.env.PORT ?? 3000;
   await app.listen(port);
 
   logger.log(`🚀 Bridge Gateway running on http://localhost:${port}`);

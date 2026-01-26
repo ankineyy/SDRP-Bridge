@@ -43,15 +43,16 @@ export class ProductService {
     params?.tags?.forEach((tag) => queryParams.append('tags[]', tag));
 
     const queryString = queryParams.toString();
-    const path = queryString ? `/store/products?${queryString}` : '/store/products';
+    const path = queryString ? `/admin/products?${queryString}` : '/admin/products';
 
     const response = await this.medusaClient.get<{
       products: MedusaProduct[];
       count: number;
       offset: number;
       limit: number;
-    }>(path);
-
+    }>(path, {
+      authType: 'secret',
+    });
     return response.data;
   }
 
@@ -60,7 +61,7 @@ export class ProductService {
    */
   async getProduct(productId: string): Promise<MedusaProduct> {
     const response = await this.medusaClient.get<{ product: MedusaProduct }>(
-      `/store/products/${productId}`,
+      `/admin/products/${productId}`,
     );
     return response.data.product;
   }
@@ -70,7 +71,7 @@ export class ProductService {
    */
   async getProductByHandle(handle: string): Promise<MedusaProduct | null> {
     const response = await this.medusaClient.get<{ products: MedusaProduct[] }>(
-      `/store/products?handle=${handle}&limit=1`,
+      `/admin/products?handle=${handle}&limit=1`,
     );
 
     return response.data.products[0] || null;
@@ -81,7 +82,7 @@ export class ProductService {
    */
   async searchProducts(query: string, limit = 10): Promise<MedusaProduct[]> {
     const response = await this.medusaClient.get<{ products: MedusaProduct[] }>(
-      `/store/products?q=${encodeURIComponent(query)}&limit=${limit}`,
+      `/admin/products?q=${encodeURIComponent(query)}&limit=${limit}`,
     );
     return response.data.products;
   }

@@ -34,12 +34,12 @@ export class MedusaClientService implements OnModuleInit {
     private readonly configService: ConfigService,
   ) {
     this.baseUrl = this.configService.get<string>(
-      'medusa.backendUrl',
+      'MEDUSA_BACKEND_URL',
       'http://localhost:9000',
     );
-    this.publishedKey = this.configService.get<string>('medusa.publishedKey', '');
-    this.secretKey = this.configService.get<string>('medusa.secretKey', '');
-    this.timeout = this.configService.get<number>('medusa.timeout', 30000);
+    this.publishedKey = this.configService.get<string>('MEDUSA_API_PUBLISHED_KEY', '');
+    this.secretKey = this.configService.get<string>('MEDUSA_API_SECRET_KEY', '');
+    this.timeout = this.configService.get<number>('MEDUSA_TIMEOUT', 30000);
   }
 
   onModuleInit() {
@@ -115,8 +115,7 @@ export class MedusaClientService implements OnModuleInit {
     config?: MedusaRequestConfig,
   ): Promise<AxiosResponse<T>> {
     const url = buildProxyUrl(this.baseUrl, path);
-    const headers = this.buildHeaders(config);
-
+    const headers = this.buildHeaders(config);;
     return firstValueFrom(
       this.httpService.get<T>(url, { ...config, headers, timeout: this.timeout }),
     );
@@ -193,7 +192,6 @@ export class MedusaClientService implements OnModuleInit {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     };
-
     if (!config?.skipAuth) {
       this.applyAuth(headers, config?.authType || 'published', config?.userToken);
     }

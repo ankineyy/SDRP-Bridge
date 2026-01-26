@@ -6,22 +6,17 @@ import {
   Logger,
   Req,
   Res,
-  UseInterceptors,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ProductService, ProductListParams } from './product.service';
 import { ProxyService } from '../../core/proxy';
-import { Public } from '../../common/decorators';
-import { CacheInterceptor } from '../../core/interceptors';
 
 /**
- * Product Controller - Demonstrates mostly pass-through with optional caching
+ * Product Controller - Admin API for product management
  *
- * Products are generally read-only from the store perspective,
- * so we can add caching for better performance
+ * Uses secret key authentication for admin operations
  */
-@Controller('store/products')
-@UseInterceptors(CacheInterceptor) // Cache all GET requests in this controller
+@Controller('admin/products')
 export class ProductController {
   private readonly logger = new Logger(ProductController.name);
 
@@ -35,7 +30,6 @@ export class ProductController {
    * PASS-THROUGH with caching
    */
   @Get()
-  @Public()
   async listProducts(@Query() query: ProductListParams) {
     this.logger.debug('Listing products with caching');
     return this.productService.listProducts(query);
@@ -46,7 +40,6 @@ export class ProductController {
    * PASS-THROUGH with caching
    */
   @Get(':id')
-  @Public()
   async getProduct(@Param('id') id: string) {
     const product = await this.productService.getProduct(id);
     return { product };
@@ -57,7 +50,6 @@ export class ProductController {
    * CUSTOM: May add search analytics, personalization, etc.
    */
   @Get('search')
-  @Public()
   async searchProducts(
     @Query('q') query: string,
     @Query('limit') limit?: number,
@@ -79,7 +71,6 @@ export class ProductController {
    * CUSTOM: Common frontend use case
    */
   @Get('handle/:handle')
-  @Public()
   async getProductByHandle(@Param('handle') handle: string) {
     const product = await this.productService.getProductByHandle(handle);
 
@@ -94,7 +85,6 @@ export class ProductController {
    * All other product endpoints - forward to Medusa
    */
   @Get('*')
-  @Public()
   async proxyOther(@Req() req: Request, @Res() res: Response) {
     await this.proxyService.forwardToMedusa(req, res);
   }
