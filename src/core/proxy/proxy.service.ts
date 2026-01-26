@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { MedusaClientService } from '../medusa/medusa-client.service';
+import { MedusaAuthType, MedusaClientService } from '../medusa/medusa-client.service';
 import { RouteRegistryService } from './route-registry.service';
 import { transformResponseHeaders } from '../../common/utils';
 
@@ -42,13 +42,14 @@ export class ProxyService {
     req: Request,
     res: Response,
     overridePath?: string,
+    authType: MedusaAuthType = 'secret',
   ): Promise<void> {
     const path = overridePath || req.path;
 
     this.logger.debug(`Proxying ${req.method} ${path} to Medusa`);
 
     try {
-      const response = await this.medusaClient.forward(req, overridePath);
+      const response = await this.medusaClient.forward(req, overridePath, authType);
 
       // Set response status
       res.status(response.status);

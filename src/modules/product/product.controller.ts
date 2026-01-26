@@ -10,13 +10,13 @@ import {
 import { Request, Response } from 'express';
 import { ProductService, ProductListParams } from './product.service';
 import { ProxyService } from '../../core/proxy';
-
+import {SkipGlobalInterceptors} from '../../common/decorators/skip-global-interceptors.decorator';
 /**
  * Product Controller - Admin API for product management
  *
  * Uses secret key authentication for admin operations
  */
-@Controller('admin/products')
+@Controller('custom/admin/products')
 export class ProductController {
   private readonly logger = new Logger(ProductController.name);
 
@@ -30,6 +30,7 @@ export class ProductController {
    * PASS-THROUGH with caching
    */
   @Get()
+  // @SkipGlobalInterceptors()
   async listProducts(@Query() query: ProductListParams) {
     this.logger.debug('Listing products with caching');
     return this.productService.listProducts(query);

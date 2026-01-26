@@ -27,7 +27,7 @@ export class StoreProxyController {
     @Res() res: Response,
   ): Promise<void> {
     this.logger.debug(`Catch-all store proxy: ${req.method} ${req.path}`);
-    await this.proxyService.forwardToMedusa(req, res);
+    await this.proxyService.forwardToMedusa(req, res, req.path, 'published');
   }
 }
 
@@ -50,7 +50,7 @@ export class AdminProxyController {
     @Res() res: Response,
   ): Promise<void> {
     this.logger.debug(`Catch-all admin proxy: ${req.method} ${req.path}`);
-    await this.proxyService.forwardToMedusa(req, res);
+    await this.proxyService.forwardToMedusa(req, res, req.path, 'secret');
   }
 }
 

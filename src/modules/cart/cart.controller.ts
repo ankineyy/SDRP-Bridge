@@ -22,7 +22,7 @@ import { Public, SkipGlobalInterceptors } from '../../common/decorators';
  * Some endpoints have custom logic (add line item, apply discount)
  * while others pass through directly to Medusa
  */
-@Controller('store/carts')
+@Controller('custom/admin/carts')
 @SkipGlobalInterceptors()
 export class CartController {
   private readonly logger = new Logger(CartController.name);

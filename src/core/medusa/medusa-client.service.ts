@@ -73,7 +73,6 @@ export class MedusaClientService implements OnModuleInit {
     const userToken = authHeader?.startsWith('Bearer ')
       ? authHeader.substring(7)
       : undefined;
-
     // Apply authentication based on type
     this.applyAuth(headers, authType, userToken);
 
