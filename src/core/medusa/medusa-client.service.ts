@@ -10,16 +10,23 @@ import {
   buildProxyUrl,
 } from '../../common/utils';
 
+export type MedusaAuthType = 'published' | 'secret';
+
 export interface MedusaRequestConfig extends AxiosRequestConfig {
   /** Skip authentication header */
   skipAuth?: boolean;
+  /** Authentication type: 'published' (default) or 'secret' */
+  authType?: MedusaAuthType;
+  /** User token for Bearer authentication (used with published key) */
+  userToken?: string;
 }
 
 @Injectable()
 export class MedusaClientService implements OnModuleInit {
   private readonly logger = new Logger(MedusaClientService.name);
   private readonly baseUrl: string;
-  private readonly apiKey: string;
+  private readonly publishedKey: string;
+  private readonly secretKey: string;
   private readonly timeout: number;
 
   constructor(
@@ -30,21 +37,30 @@ export class MedusaClientService implements OnModuleInit {
       'medusa.backendUrl',
       'http://localhost:9000',
     );
-    this.apiKey = this.configService.get<string>('medusa.apiKey', '');
+    this.publishedKey = this.configService.get<string>('medusa.publishedKey', '');
+    this.secretKey = this.configService.get<string>('medusa.secretKey', '');
     this.timeout = this.configService.get<number>('medusa.timeout', 30000);
   }
 
   onModuleInit() {
     this.logger.log(`Medusa Client initialized with base URL: ${this.baseUrl}`);
+    if (this.publishedKey) {
+      this.logger.log('Published API Key configured');
+    }
+    if (this.secretKey) {
+      this.logger.log('Secret API Key configured');
+    }
   }
 
   /**
    * Forward an incoming request directly to Medusa
    * Preserves method, path, query, headers, and body
+   * Uses published key by default
    */
   async forward<T = any>(
     req: Request,
     overridePath?: string,
+    authType: MedusaAuthType = 'published',
   ): Promise<AxiosResponse<T>> {
     const path = overridePath || req.path;
     const clientIp = getClientIp(req);
@@ -52,12 +68,16 @@ export class MedusaClientService implements OnModuleInit {
 
     const headers = transformRequestHeaders(req.headers, clientIp);
 
-    // Add API key if configured
-    if (this.apiKey) {
-      headers['x-publishable-api-key'] = this.apiKey;
-    }
+    // Extract user token from Authorization header if present
+    const authHeader = req.headers.authorization;
+    const userToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.substring(7)
+      : undefined;
 
-    this.logger.debug(`Forwarding ${req.method} ${path} to Medusa`);
+    // Apply authentication based on type
+    this.applyAuth(headers, authType, userToken);
+
+    this.logger.debug(`Forwarding ${req.method} ${path} to Medusa (auth: ${authType})`);
 
     const startTime = Date.now();
 
@@ -174,10 +194,34 @@ export class MedusaClientService implements OnModuleInit {
       Accept: 'application/json',
     };
 
-    if (this.apiKey && !config?.skipAuth) {
-      headers['x-publishable-api-key'] = this.apiKey;
+    if (!config?.skipAuth) {
+      this.applyAuth(headers, config?.authType || 'published', config?.userToken);
     }
 
     return headers;
+  }
+
+  /**
+   * Apply authentication headers based on auth type
+   */
+  private applyAuth(
+    headers: Record<string, string>,
+    authType: MedusaAuthType,
+    userToken?: string,
+  ): void {
+    if (authType === 'published') {
+      // Published Key: x-publishable-api-key + optional Bearer token
+      if (this.publishedKey) {
+        headers['x-publishable-api-key'] = this.publishedKey;
+      }
+      if (userToken) {
+        headers['Authorization'] = `Bearer ${userToken}`;
+      }
+    } else if (authType === 'secret') {
+      // Secret Key: Basic authentication
+      if (this.secretKey) {
+        headers['Authorization'] = `Basic ${this.secretKey}`;
+      }
+    }
   }
 }

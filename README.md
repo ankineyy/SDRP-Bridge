@@ -94,11 +94,64 @@ curl http://localhost:3001/health
 |----------|-------------|---------|
 | `PORT` | Bridge server port | `3001` |
 | `MEDUSA_BACKEND_URL` | Medusa backend URL | `http://localhost:9000` |
-| `MEDUSA_API_KEY` | Medusa publishable API key | - |
+| `MEDUSA_PUBLISHED_KEY` | Medusa publishable API key (for Store API) | - |
+| `MEDUSA_SECRET_KEY` | Medusa secret API key (for Admin API) | - |
 | `IP_WHITELIST` | Comma-separated allowed IPs | - |
 | `ENABLE_IP_CHECK` | Enable IP whitelist | `false` |
 | `RATE_LIMIT_TTL` | Rate limit window (seconds) | `60` |
 | `RATE_LIMIT_MAX` | Max requests per window | `100` |
+
+## Medusa API Authentication
+
+Bridge hỗ trợ 2 loại authentication với Medusa:
+
+### 1. Published Key (Store API)
+Dùng cho Store API endpoints (`/store/*`):
+- Header: `x-publishable-api-key: <MEDUSA_PUBLISHED_KEY>`
+- Optional user token: `Authorization: Bearer <user_token>`
+
+```typescript
+// Example: Get products with published key
+await medusaClient.get('/store/products', {
+  authType: 'published', // default
+  userToken: 'user_jwt_token', // optional
+});
+```
+
+### 2. Secret Key (Admin API)
+Dùng cho Admin API endpoints (`/admin/*`):
+- Header: `Authorization: Basic <MEDUSA_SECRET_KEY>`
+
+```typescript
+// Example: Get orders with secret key
+await medusaClient.get('/admin/orders', {
+  authType: 'secret',
+});
+```
+
+### Usage trong Controllers
+
+```typescript
+@Injectable()
+export class CartService {
+  constructor(private medusaClient: MedusaClientService) {}
+
+  // Store API - uses published key
+  async getCart(cartId: string, userToken?: string) {
+    return this.medusaClient.get(`/store/carts/${cartId}`, {
+      authType: 'published',
+      userToken,
+    });
+  }
+
+  // Admin API - uses secret key
+  async getAllCarts() {
+    return this.medusaClient.get('/admin/carts', {
+      authType: 'secret',
+    });
+  }
+}
+```
 
 ## Adding a New Module
 
