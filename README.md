@@ -11,28 +11,48 @@ A smart API Gateway/Bridge that proxies requests from NextJS Frontend to Medusa 
 │  localhost:3000 │     │  localhost:3001                  │     │  localhost:9000 │
 └─────────────────┘     └──────────────────────────────────┘     └─────────────────┘
                               │
-                              ├── Guards (IP, Agent, Auth)
-                              ├── Interceptors (Rate Limit, Logging, Cache)
-                              ├── Custom Controllers (Cart, Product, ...)
-                              └── Catch-all Proxy Controller
+                              ├── /admin/* ──────────────────────▶ Direct Proxy (Admin API)
+                              ├── /store/* ──────────────────────▶ Direct Proxy (Store API)
+                              ├── /custom/* ────────────────────▶ NestJS Custom Modules
+                              │   ├── Guards (IP, Agent, Auth)
+                              │   ├── Interceptors (Transform, Rate Limit, Logging)
+                              │   └── Custom Business Logic
+                              └── /health ──────────────────────▶ Health Checks
 ```
+
+### Routing Strategy
+
+**Direct Proxy Routes** (No transformation):
+- `/admin/*` → Medusa Admin API (uses secret key)
+- `/store/*` → Medusa Store API (uses publishable key)
+- Returns raw Medusa response format
+
+**Custom Routes** (With NestJS processing):
+- `/custom/admin/*` → Custom admin modules with business logic
+- `/custom/store/*` → Custom store modules with business logic
+- Returns transformed response: `{ status, message, data }`
 
 ## Features
 
-- 🔒 **Security Guards**: IP Whitelist, User Agent validation, Authentication
+- � **Dual Routing Strategy**: 
+  - Direct proxy (`/admin/*`, `/store/*`) for standard Medusa API
+  - Custom routes (`/custom/*`) for business logic with full NestJS processing
+- �🔒 **Security Guards**: IP Whitelist, User Agent validation, Authentication (applies to `/custom/*`)
 - ⚡ **Rate Limiting**: In-memory rate limiter with per-IP-per-path tracking
 - 📝 **Request Logging**: Comprehensive request/response logging with sensitive data redaction
-- 💾 **Response Caching**: In-memory cache for GET requests
-- 🔄 **Dynamic Proxy**: Catch-all proxy for pass-through endpoints
-- 🛠️ **Custom Logic**: Per-module customization with typed DTOs
-- 📦 **Modular Design**: Easy to add new Medusa modules
-- ✨ **Global Response Transform**: Automatic wrapping of responses in standard format
+- � **Direct Medusa Proxy**: Zero-overhead passthrough for standard Medusa endpoints
+- 🛠️ **Custom Logic**: Per-module customization with typed DTOs on `/custom/*` routes
+- 📦 **Modular Design**: Easy to add new custom modules
+- ✨ **Selective Response Transform**: Automatic wrapping for custom routes only
   ```json
+  // Custom routes (/custom/*) return:
   {
     "status": "success",
     "message": "Thành công",
     "data": { ... }
   }
+  
+  // Proxy routes (/admin/*, /store/*) return raw Medusa format
   ```
 
 ## Project Structure
@@ -183,71 +203,125 @@ import { CustomerModule } from './modules';
 })
 ```
 
-## Custom vs Pass-through Routes
+## Routing Examples
 
-### Custom Route (with business logic)
+### Direct Proxy (Raw Medusa Response)
 ```typescript
-@Post(':id/line-items')
-async addLineItem(@Param('id') cartId: string, @Body() dto: AddLineItemDto) {
-  // Custom validation, transformation, logging
-  return this.cartService.addLineItem(cartId, dto);
+// proxy.controller.ts
+@Controller('admin')  // or 'store'
+export class AdminProxyController {
+  @All('*')
+  async proxyAdminRequest(@Req() req: Request, @Res() res: Response) {
+    // Direct passthrough - no transformation
+    await this.proxyService.forwardToMedusa(req, res, req.path, 'secret');
+  }
+}
+
+// Frontend calls: GET /admin/products
+// Response: { products: [...], count: 10 }  ← Raw Medusa format
+```
+
+### Custom Route (With NestJS Processing)
+```typescript
+// product.controller.ts
+@Controller('custom/admin/products')
+export class ProductController {
+  @Get()
+  async listProducts(@Query() query: ProductListParams) {
+    // Custom validation, caching, business logic
+    return this.productService.listProducts(query);
+  }
+}
+
+// Frontend calls: GET /custom/admin/products
+// Response: { status: 'success', message: 'Thành công', data: {...} }
+```
+
+## Response Format Strategy
+
+### Direct Proxy Routes (`/admin/*`, `/store/*`)
+
+Trả về **raw Medusa response** - không có transformation:
+
+```typescript
+// GET /admin/products
+{
+  "products": [
+    { "id": "prod_123", "title": "Product 1" }
+  ],
+  "count": 10,
+  "offset": 0,
+  "limit": 20
 }
 ```
 
-### Pass-through Route (direct proxy)
+**Lý do:** 
+- ✅ Tương thích 100% với Medusa SDK và documentation
+- ✅ Zero overhead - không có processing
+- ✅ FE có thể dùng Medusa client libraries trực tiếp
+
+**Implementation:**
 ```typescript
-@Get('*')
-async proxyAll(@Req() req: Request, @Res() res: Response) {
-  await this.proxyService.forwardToMedusa(req, res);
+@Controller('admin')
+export class AdminProxyController {
+  @All('*')
+  async proxyAdminRequest(@Req() req: Request, @Res() res: Response) {
+    // Using @Res() bypasses all interceptors automatically
+    await this.proxyService.forwardToMedusa(req, res, req.path, 'secret');
+  }
 }
 ```
 
-## Global Response Transformation
+### Custom Routes (`/custom/*`)
 
-Tất cả responses từ controllers sẽ tự động được wrap trong format chuẩn:
+Trả về **transformed response** với format chuẩn:
 
-```json
+```typescript
+// GET /custom/admin/products
 {
   "status": "success",
   "message": "Thành công",
   "data": {
-    // Your actual response data
+    "products": [
+      { "id": "prod_123", "title": "Product 1" }
+    ],
+    "count": 10
   }
 }
 ```
 
-### Skip Global Interceptors
+**Lý do:**
+- ✅ Consistent API format cho custom logic
+- ✅ Dễ handle errors với standardized structure
+- ✅ Có thể thêm metadata (status, message, pagination)
 
-Đối với controllers cần trả raw response (như proxy controllers), sử dụng `@SkipGlobalInterceptors()`:
+**Implementation:**
+```typescript
+@Controller('custom/admin/products')
+export class ProductController {
+  @Get()
+  async listProducts(@Query() query: ProductListParams) {
+    const data = await this.productService.listProducts(query);
+    return data; // TransformInterceptor tự động wrap
+  }
+}
+```
+
+### Skipping Interceptors (Advanced)
+
+Nếu cần skip transformation cho specific custom routes:
 
 ```typescript
-// Skip cho cả controller
-@Controller('store')
-@SkipGlobalInterceptors()
-export class StoreProxyController {
-  @All('*')
-  async proxyAll(@Req() req, @Res() res) {
-    // Response sẽ không bị transform
-    await this.proxyService.forwardToMedusa(req, res);
-  }
-}
-
-// Hoặc skip cho từng method
-@Controller('store/carts')
-export class CartController {
-  @Get(':id')
-  @SkipGlobalInterceptors() // Chỉ method này skip transform
-  async getCart(@Param('id') id: string) {
-    return this.cartService.getCart(id);
+@Controller('custom/webhooks')
+export class WebhookController {
+  @Post('medusa')
+  @SkipGlobalInterceptors() // Skip cho method này
+  async handleWebhook(@Body() payload: any) {
+    // Return exact format required by webhook
+    return { received: true };
   }
 }
 ```
-
-**Khi nào nên skip:**
-- ✅ Proxy controllers (trả response trực tiếp từ Medusa)
-- ✅ File downloads, streaming responses
-- ✅ Webhooks cần exact response format
-- ❌ Các API endpoints thông thường (để có consistent response format)
 
 ## API Endpoints
 
@@ -256,15 +330,30 @@ export class CartController {
 - `GET /health/ready` - Readiness probe
 - `GET /health/live` - Liveness probe
 
-### Store API (proxied from Medusa)
+### Direct Proxy Routes (Raw Medusa Format)
+
+**Store API:**
 - `GET /store/products` - List products
-- `GET /store/products/:id` - Get product
+- `GET /store/products/:id` - Get product details
 - `POST /store/carts` - Create cart
 - `POST /store/carts/:id/line-items` - Add item to cart
-- ... (all other Medusa endpoints)
+- `ALL /store/*` - All other Medusa Store API endpoints
 
-### Admin API (proxied from Medusa)
-- `ALL /admin/*` - All admin endpoints
+**Admin API:**
+- `GET /admin/products` - List products (admin)
+- `GET /admin/orders` - List orders
+- `POST /admin/products` - Create product
+- `ALL /admin/*` - All other Medusa Admin API endpoints
+
+### Custom Routes (Transformed Format)
+
+**Custom Admin:**
+- `GET /custom/admin/products` - List products with caching
+- `GET /custom/admin/products/:id` - Get product with custom logic
+- `POST /custom/admin/carts` - Create cart with custom defaults
+- `POST /custom/admin/carts/:id/line-items` - Add item with validation
+
+**Note:** Add more custom routes by creating new modules in `src/modules/`
 
 ## Scripts
 
