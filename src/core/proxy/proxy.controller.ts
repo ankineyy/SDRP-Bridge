@@ -11,7 +11,6 @@ import { SkipGlobalInterceptors } from '../../common/decorators';
  * directly via res.json() - the TransformInterceptor would interfere
  */
 @Controller('store')
-@SkipGlobalInterceptors()
 export class StoreProxyController {
   private readonly logger = new Logger(StoreProxyController.name);
 
@@ -26,7 +25,6 @@ export class StoreProxyController {
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
-    this.logger.debug(`Catch-all store proxy: ${req.method} ${req.path}`);
     await this.proxyService.forwardToMedusa(req, res, req.path, 'published');
   }
 }
@@ -35,7 +33,6 @@ export class StoreProxyController {
  * Catch-all proxy controller for Admin API
  */
 @Controller('admin')
-@SkipGlobalInterceptors()
 export class AdminProxyController {
   private readonly logger = new Logger(AdminProxyController.name);
 
@@ -49,7 +46,6 @@ export class AdminProxyController {
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
-    this.logger.debug(`Catch-all admin proxy: ${req.method} ${req.path}`);
     await this.proxyService.forwardToMedusa(req, res, req.path, 'secret');
   }
 }
