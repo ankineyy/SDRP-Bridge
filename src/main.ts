@@ -11,12 +11,20 @@ async function bootstrap() {
   app.use(helmet());
 
   // CORS configuration
-  // app.enableCors({
-  //   origin: '*',
-  //   credentials: true,
-  //   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  //   allowedHeaders: ['Content-Type', 'Authorization', 'x-publishable-api-key'],
-  // });
+  const corsOrigins = process.env.CORS_ORIGINS?.split(',').map(origin => origin.trim());
+  
+  if (!corsOrigins && process.env.NODE_ENV === 'production') {
+    throw new Error('CORS_ORIGINS must be set in production environment');
+  }
+
+  app.enableCors({
+    origin: corsOrigins || '*',
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-publishable-api-key'],
+  });
+
+  logger.log(`🔒 CORS enabled for origins: ${corsOrigins?.join(', ') || '*'}`);
 
   // Global validation pipe
   app.useGlobalPipes(
