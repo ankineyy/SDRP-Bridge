@@ -11,22 +11,17 @@ async function bootstrap() {
   app.use(helmet());
 
   // CORS configuration
-  app.enableCors({
-    origin: '*',
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-publishable-api-key'],
-  });
+  // app.enableCors({
+  //   origin: '*',
+  //   credentials: true,
+  //   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  //   allowedHeaders: ['Content-Type', 'Authorization', 'x-publishable-api-key'],
+  // });
 
   // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({
-      transform: true,
       whitelist: true,
-      forbidNonWhitelisted: false, // Allow extra fields (pass-through to Medusa)
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
     }),
   );
 
