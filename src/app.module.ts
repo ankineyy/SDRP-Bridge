@@ -16,6 +16,8 @@ import { CartModule, ProductModule } from './modules';
 
 // Health checks
 import { HealthModule } from './health';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 
 @Module({
   imports: [
@@ -45,5 +47,8 @@ import { HealthModule } from './health';
     // Health checks
     HealthModule,
   ],
+
+  controllers: [AppController],
+  providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

@@ -76,6 +76,7 @@ export class MedusaClientService implements OnModuleInit {
     // Apply authentication based on type
     this.applyAuth(headers, authType, userToken);
 
+
     this.logger.debug(`Forwarding ${req.method} ${path} to Medusa (auth: ${authType})`);
 
     const startTime = Date.now();

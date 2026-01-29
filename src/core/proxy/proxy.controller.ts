@@ -14,7 +14,7 @@ import { SkipGlobalInterceptors } from '../../common/decorators';
 export class StoreProxyController {
   private readonly logger = new Logger(StoreProxyController.name);
 
-  constructor(private readonly proxyService: ProxyService) {}
+  constructor(private readonly proxyService: ProxyService) { }
 
   /**
    * Catch-all route for /store/*
@@ -36,7 +36,7 @@ export class StoreProxyController {
 export class AdminProxyController {
   private readonly logger = new Logger(AdminProxyController.name);
 
-  constructor(private readonly proxyService: ProxyService) {}
+  constructor(private readonly proxyService: ProxyService) { }
 
   /**
    * Catch-all route for /admin/*

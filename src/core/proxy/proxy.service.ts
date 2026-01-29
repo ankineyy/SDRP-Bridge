@@ -11,7 +11,7 @@ export class ProxyService {
   constructor(
     private readonly medusaClient: MedusaClientService,
     private readonly routeRegistry: RouteRegistryService,
-  ) {}
+  ) { }
 
   /**
    * Handle an incoming request by either forwarding to Medusa
