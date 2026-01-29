@@ -10,7 +10,7 @@ import {
   buildProxyUrl,
 } from '../../common/utils';
 
-export type MedusaAuthType = 'published' | 'secret';
+export type MedusaAuthType = 'published' | 'secret' | 'self';
 
 export interface MedusaRequestConfig extends AxiosRequestConfig {
   /** Skip authentication header */
@@ -214,10 +214,18 @@ export class MedusaClientService implements OnModuleInit {
       if (userToken) {
         headers['Authorization'] = `Bearer ${userToken}`;
       }
-    } else if (authType === 'secret') {
+    }if (authType === 'secret') {
       // Secret Key: Basic authentication
       if (this.secretKey) {
         headers['Authorization'] = `Basic ${this.secretKey}`;
+      }
+      if (userToken) {
+        headers['Authorization'] = `Bearer ${userToken}`;
+      }
+    }else if (authType === 'self') {
+      // Self Key: Bearer token
+      if (userToken) {
+        headers['Authorization'] = `Bearer ${userToken}`;
       }
     }
   }

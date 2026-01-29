@@ -67,6 +67,6 @@ export class AuthProxyController {
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
-    await this.proxyService.forwardToMedusa(req, res, req.path, 'published');
+    await this.proxyService.forwardToMedusa(req, res, req.path, 'self');
   }
 }
