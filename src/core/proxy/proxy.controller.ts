@@ -50,3 +50,23 @@ export class AdminProxyController {
   }
 }
 
+/**
+ * Catch-all proxy controller for Admin API
+ */
+@Controller('auth')
+export class AuthProxyController {
+  private readonly logger = new Logger(AuthProxyController.name);
+
+  constructor(private readonly proxyService: ProxyService) {}
+
+  /**
+   * Catch-all route for /auth/*
+   */
+  @All('*')
+  async proxyAuthRequest(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    await this.proxyService.forwardToMedusa(req, res, req.path, 'published');
+  }
+}
