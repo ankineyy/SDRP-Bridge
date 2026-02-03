@@ -85,6 +85,13 @@ export class ProductController {
     return { product };
   }
 
+  @Post()
+  async createNewProduct(@Body() body: any) {
+
+    return await this.productService.getVariantAvailability(body.variant_id, body.sales_channel_id);
+
+  }
+
   @Post('variant/quantity')
   async getProductVariantAvailability(@Body() body: VariantAvailabilityDto) {
 
