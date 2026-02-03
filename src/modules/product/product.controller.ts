@@ -6,11 +6,14 @@ import {
   Logger,
   Req,
   Res,
+  Post,
+  Body,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ProductService, ProductListParams } from './product.service';
 import { ProxyService } from '../../core/proxy';
-import {SkipGlobalInterceptors} from '../../common/decorators/skip-global-interceptors.decorator';
+import { SkipGlobalInterceptors } from '../../common/decorators/skip-global-interceptors.decorator';
+import { VariantAvailabilityDto } from './dto/product.dto';
 /**
  * Product Controller - Admin API for product management
  *
@@ -23,7 +26,7 @@ export class ProductController {
   constructor(
     private readonly productService: ProductService,
     private readonly proxyService: ProxyService,
-  ) {}
+  ) { }
 
   /**
    * List products
@@ -80,6 +83,13 @@ export class ProductController {
     }
 
     return { product };
+  }
+
+  @Post('variant/quantity')
+  async getProductVariantAvailability(@Body() body: VariantAvailabilityDto) {
+
+    return await this.productService.getVariantAvailability(body.variant_id, body.sales_channel_id);
+
   }
 
   /**

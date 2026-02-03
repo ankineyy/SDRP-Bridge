@@ -13,11 +13,12 @@ export interface ProductListParams {
   sales_channel_id?: string;
 }
 
+
 @Injectable()
 export class ProductService {
   private readonly logger = new Logger(ProductService.name);
 
-  constructor(private readonly medusaClient: MedusaClientService) {}
+  constructor(private readonly medusaClient: MedusaClientService) { }
 
   /**
    * List products with filtering
@@ -85,5 +86,23 @@ export class ProductService {
       `/admin/products?q=${encodeURIComponent(query)}&limit=${limit}`,
     );
     return response.data.products;
+  }
+
+  async getVariantAvailability(variantId: string, salesChannelId: string) {
+
+    const payload = {
+      variant_id: variantId,
+      sales_channel_id: salesChannelId
+    }
+
+    const response = await this.medusaClient.post(`/admin/custom/variants/availability`, payload, {
+      authType: "secret",
+    })
+
+    return {
+      status: "success",
+      message: "Thành công",
+      data: response.data
+    }
   }
 }
