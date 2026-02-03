@@ -95,7 +95,7 @@ export class ProductService {
       sales_channel_id: salesChannelId
     }
 
-    const response = await this.medusaClient.post(`/admin/custom/variants/availability`, payload, {
+    const response = await this.medusaClient.post(`/admin/custom/products/variants/availability`, payload, {
       authType: "secret",
     })
 
