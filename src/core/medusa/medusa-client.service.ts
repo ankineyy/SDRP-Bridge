@@ -118,7 +118,6 @@ export class MedusaClientService implements OnModuleInit {
   ): Promise<AxiosResponse<T>> {
     const url = buildProxyUrl(this.baseUrl, path);
     const headers = this.buildHeaders(config);
-
     return firstValueFrom(
       this.httpService.get<T>(url, { ...config, headers, timeout: this.timeout }),
     );
