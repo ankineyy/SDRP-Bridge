@@ -1,0 +1,85 @@
+import {
+    Controller,
+    Get,
+    Param,
+    Query,
+    Logger,
+    Req,
+    Res,
+    Post,
+    Body,
+    BadRequestException,
+} from '@nestjs/common';
+import { Request, Response } from 'express';
+import { ProxyService } from '../../core/proxy';
+import { SkipGlobalInterceptors } from '../../common/decorators/skip-global-interceptors.decorator';
+import { VendorService } from './vendor.service';
+/**
+ * Product Controller - Admin API for product management
+ *
+ * Uses secret key authentication for admin operations
+ */
+@Controller('custom/admin/vendors')
+export class VendorController {
+    private readonly logger = new Logger(VendorController.name);
+
+    constructor(
+        private readonly proxyService: ProxyService,
+        private readonly vendorService: VendorService
+    ) { }
+
+    @Get("sales-channel")
+    async getVendorSaleChannel(@Req() req: Request) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!")
+        }
+
+        return await this.vendorService.getVendorSaleChannel(vendor_id)
+
+    }
+
+    @Post("sales-channel")
+    async createVendorSaleChannel(@Req() req: Request, @Body() body: any) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!")
+        }
+
+        return await this.vendorService.createVendorSaleChannel(vendor_id, body)
+
+    }
+
+    @Get("stock-location")
+    async getVendorStockLocation(@Req() req: Request) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!")
+        }
+
+        return await this.vendorService.getVendorStockLocation(vendor_id)
+
+    }
+
+
+    @Post("stock-location")
+    async createVendorstockLocation(@Req() req: Request, @Body() body: any) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!")
+        }
+
+        return await this.vendorService.createVendorStockLocation(vendor_id, body)
+
+    }
+
+
+}

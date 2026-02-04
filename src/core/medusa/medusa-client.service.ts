@@ -19,6 +19,8 @@ export interface MedusaRequestConfig extends AxiosRequestConfig {
   authType?: MedusaAuthType;
   /** User token for Bearer authentication (used with published key) */
   userToken?: string;
+
+  x_api_vendor?: string
 }
 
 @Injectable()
@@ -115,7 +117,8 @@ export class MedusaClientService implements OnModuleInit {
     config?: MedusaRequestConfig,
   ): Promise<AxiosResponse<T>> {
     const url = buildProxyUrl(this.baseUrl, path);
-    const headers = this.buildHeaders(config);;
+    const headers = this.buildHeaders(config);
+
     return firstValueFrom(
       this.httpService.get<T>(url, { ...config, headers, timeout: this.timeout }),
     );
@@ -193,7 +196,7 @@ export class MedusaClientService implements OnModuleInit {
       Accept: 'application/json',
     };
     if (!config?.skipAuth) {
-      this.applyAuth(headers, config?.authType || 'published', config?.userToken);
+      this.applyAuth(headers, config?.authType || 'published', config?.userToken, config?.x_api_vendor);
     }
 
     return headers;
@@ -206,7 +209,9 @@ export class MedusaClientService implements OnModuleInit {
     headers: Record<string, string>,
     authType: MedusaAuthType,
     userToken?: string,
+    xApiVendor?: string
   ): void {
+
     if (authType === 'published') {
       // Published Key: x-publishable-api-key + optional Bearer token
       if (this.publishedKey) {
@@ -215,7 +220,7 @@ export class MedusaClientService implements OnModuleInit {
       if (userToken) {
         headers['Authorization'] = `Bearer ${userToken}`;
       }
-    }if (authType === 'secret') {
+    } if (authType === 'secret') {
       // Secret Key: Basic authentication
       if (this.secretKey) {
         headers['Authorization'] = `Basic ${this.secretKey}`;
@@ -223,7 +228,10 @@ export class MedusaClientService implements OnModuleInit {
       if (userToken) {
         headers['Authorization'] = `Bearer ${userToken}`;
       }
-    }else if (authType === 'self') {
+      if (xApiVendor) {
+        headers['x-api-vendor'] = xApiVendor;
+      }
+    } else if (authType === 'self') {
       // Self Key: Bearer token
       if (userToken) {
         headers['Authorization'] = `Bearer ${userToken}`;

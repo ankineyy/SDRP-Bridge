@@ -106,16 +106,4 @@ export class ProductService {
     }
   }
 
-  async createNewProduct(body: any) {
-
-    const response = await this.medusaClient.post(`/admin/custom/products`, body, {
-      authType: "secret",
-    })
-
-    return {
-      status: "success",
-      message: "Thành công",
-      data: response.data
-    }
-  }
 }

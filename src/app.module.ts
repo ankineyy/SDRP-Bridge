@@ -18,6 +18,7 @@ import { CartModule, ProductModule } from './modules';
 import { HealthModule } from './health';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { VendorModule } from './modules/vendor';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { AppService } from './app.service';
     // so specific routes match before catch-all proxy
     CartModule,
     ProductModule,
+    VendorModule,
     // Add more modules here as needed:
     // CustomerModule,
     // OrderModule,
