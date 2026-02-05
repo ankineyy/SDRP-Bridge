@@ -35,7 +35,6 @@ export class ProductController {
   @Get()
   // @SkipGlobalInterceptors()
   async listProducts(@Query() query: ProductListParams) {
-    this.logger.debug('Listing products with caching');
     return this.productService.listProducts(query);
   }
 
@@ -58,7 +57,6 @@ export class ProductController {
     @Query('q') query: string,
     @Query('limit') limit?: number,
   ) {
-    this.logger.log(`Product search: "${query}"`);
 
     // You could add custom search logic here:
     // - Track search terms for analytics

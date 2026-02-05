@@ -73,6 +73,9 @@ export class ProductService {
   async getProductByHandle(handle: string): Promise<MedusaProduct | null> {
     const response = await this.medusaClient.get<{ products: MedusaProduct[] }>(
       `/admin/products?handle=${handle}&limit=1`,
+      {
+        authType: "secret",
+      }
     );
 
     return response.data.products[0] || null;
@@ -84,6 +87,9 @@ export class ProductService {
   async searchProducts(query: string, limit = 10): Promise<MedusaProduct[]> {
     const response = await this.medusaClient.get<{ products: MedusaProduct[] }>(
       `/admin/products?q=${encodeURIComponent(query)}&limit=${limit}`,
+      {
+        authType: "secret",
+      }
     );
     return response.data.products;
   }
@@ -98,12 +104,7 @@ export class ProductService {
     const response = await this.medusaClient.post(`/admin/custom/products/variants/availability`, payload, {
       authType: "secret",
     })
-
-    return {
-      status: "success",
-      message: "Thành công",
-      data: response.data
-    }
+    return response.data;
   }
 
 }

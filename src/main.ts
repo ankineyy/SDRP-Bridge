@@ -24,7 +24,6 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'x-publishable-api-key'],
   });
 
-  logger.log(`🔒 CORS enabled for origins: ${corsOrigins?.join(', ') || '*'}`);
 
   // Global validation pipe
   app.useGlobalPipes(
@@ -38,9 +37,6 @@ async function bootstrap() {
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
-
-  logger.log(`🚀 Bridge Gateway running on http://localhost:${port}`);
-  logger.log(`📡 Proxying to Medusa at ${process.env.MEDUSA_BACKEND_URL || 'http://localhost:9000'}`);
 }
 
 bootstrap();
