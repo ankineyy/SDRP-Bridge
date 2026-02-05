@@ -19,6 +19,7 @@ import { VendorListParams, VendorService } from './vendor.service';
  *
  * Uses secret key authentication for admin operations
  */
+
 @Controller('custom/admin/vendors')
 export class VendorController {
     private readonly logger = new Logger(VendorController.name);
@@ -27,6 +28,7 @@ export class VendorController {
         private readonly proxyService: ProxyService,
         private readonly vendorService: VendorService
     ) { }
+
 
     @Get("sales-channel")
     async getVendorSaleChannel(@Req() req: Request, @Query() query: VendorListParams) {
@@ -51,7 +53,6 @@ export class VendorController {
         }
 
         return await this.vendorService.createVendorSaleChannel(vendor_id, body);
-
     }
 
     @Get("stock-location")
@@ -67,7 +68,6 @@ export class VendorController {
 
     }
 
-
     @Post("stock-location")
     async createVendorstockLocation(@Req() req: Request, @Body() body: any) {
 
@@ -80,7 +80,6 @@ export class VendorController {
         return await this.vendorService.createVendorStockLocation(vendor_id, body);
 
     }
-
 
     @Get("product-categories")
     async getVendorProductCategories(@Req() req: Request, @Query() query: VendorListParams) {
@@ -105,6 +104,18 @@ export class VendorController {
 
         return await this.vendorService.createVendorProductCategories(vendor_id, body);
 
+    }
+
+    @Get("product-collections")
+    async getVendorProductCollections(@Req() req: Request, @Query() query: VendorListParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.getVendorProductCollection(vendor_id, query);
     }
 
 }

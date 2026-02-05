@@ -36,9 +36,8 @@ export class VendorService {
             x_api_vendor: vendorId
         });
 
-        return response;
+        return response.data;
     }
-
 
     async getVendorSaleChannel(vendorId: string, params: VendorListParams) {
 
@@ -60,7 +59,7 @@ export class VendorService {
             x_api_vendor: vendorId
         });
 
-        return response;
+        return response.data;
     }
 
     async getVendorStockLocation(vendorId: string, params: VendorListParams) {
@@ -75,7 +74,6 @@ export class VendorService {
         return response;
     }
 
-
     async createVendorProductCategories(vendorId: string, body: any) {
 
         const response = await this.medusaClient.post(`/admin/custom/vendors/product-categories`, body, {
@@ -83,12 +81,24 @@ export class VendorService {
             x_api_vendor: vendorId
         });
 
-        return response;
+        return response.data;
     }
 
     async getVendorProductCategories(vendorId: string, params: VendorListParams) {
 
         const path = this.initQuery(params, `/admin/custom/vendors/product-categories`);
+
+        const response = await this.medusaClient.get(path, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response;
+    }
+
+    async getVendorProductCollection(vendorId: string, params: VendorListParams) {
+
+        const path = this.initQuery(params, `/admin/custom/vendors/product-collections`);
 
         const response = await this.medusaClient.get(path, {
             authType: "secret",
