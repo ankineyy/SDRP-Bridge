@@ -1,8 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { MedusaClientService } from '../../core/medusa';
 import { MedusaProduct, MedusaPaginatedResponse } from '../../common/interfaces';
-
-
 export interface VendorListParams {
     skip?: number;
     take?: number;
@@ -13,7 +11,9 @@ export interface VendorListParams {
 export class VendorService {
     private readonly logger = new Logger(VendorService.name);
 
-    constructor(private readonly medusaClient: MedusaClientService) { }
+    constructor(private readonly medusaClient: MedusaClientService) {
+
+    }
 
     initQuery(params: VendorListParams, path: string) {
         const queryParams = new URLSearchParams();
@@ -107,4 +107,5 @@ export class VendorService {
 
         return response;
     }
+
 }

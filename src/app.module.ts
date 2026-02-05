@@ -19,6 +19,7 @@ import { HealthModule } from './health';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { VendorModule } from './modules/vendor';
+import { OrderModule } from './modules/order/order.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { VendorModule } from './modules/vendor';
     CartModule,
     ProductModule,
     VendorModule,
+    OrderModule,
     // Add more modules here as needed:
     // CustomerModule,
     // OrderModule,
@@ -52,5 +54,6 @@ import { VendorModule } from './modules/vendor';
 
   controllers: [AppController],
   providers: [AppService],
+  exports: [],
 })
 export class AppModule { }

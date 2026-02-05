@@ -2,6 +2,7 @@ import { Module, Global } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MedusaClientService } from './medusa-client.service';
+import { MedusaProvider } from 'src/config/medusa.provider';
 
 @Global()
 @Module({
@@ -15,7 +16,7 @@ import { MedusaClientService } from './medusa-client.service';
       inject: [ConfigService],
     }),
   ],
-  providers: [MedusaClientService],
-  exports: [MedusaClientService],
+  providers: [MedusaClientService, MedusaProvider],
+  exports: [MedusaClientService, MedusaProvider],
 })
-export class MedusaModule {}
+export class MedusaModule { }
