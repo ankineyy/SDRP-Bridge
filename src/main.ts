@@ -12,7 +12,7 @@ async function bootstrap() {
 
   // CORS configuration
   const corsOrigins = process.env.CORS_ORIGINS?.split(',').map(origin => origin.trim());
-  
+
   if (!corsOrigins && process.env.NODE_ENV === 'production') {
     throw new Error('CORS_ORIGINS must be set in production environment');
   }

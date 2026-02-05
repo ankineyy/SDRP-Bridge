@@ -118,4 +118,54 @@ export class VendorController {
         return await this.vendorService.getVendorProductCollection(vendor_id, query);
     }
 
+    @Get("product-tags")
+    async getVendorProductTags(@Req() req: Request, @Query() query: VendorListParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.getVendorProductTag(vendor_id, query);
+    }
+
+    @Post("product-tags")
+    async createVendorProductTags(@Req() req: Request, @Body() body: any) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.createVendorProductTag(vendor_id, body);
+
+    }
+
+    @Get("product-types")
+    async getVendorProductTypes(@Req() req: Request, @Query() query: VendorListParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.getVendorProductType(vendor_id, query);
+    }
+
+    @Post("product-types")
+    async createVendorProductTypes(@Req() req: Request, @Body() body: any) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.createVendorProductType(vendor_id, body);
+
+    }
+
 }

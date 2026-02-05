@@ -108,4 +108,47 @@ export class VendorService {
         return response;
     }
 
+    async createVendorProductTag(vendorId: string, body: any) {
+
+        const response = await this.medusaClient.post(`/admin/custom/vendors/product-tags`, body, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response.data;
+    }
+
+    async getVendorProductTag(vendorId: string, params: VendorListParams) {
+
+        const path = this.initQuery(params, `/admin/custom/vendors/product-tags`);
+
+        const response = await this.medusaClient.get(path, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response;
+    }
+
+    async createVendorProductType(vendorId: string, body: any) {
+
+        const response = await this.medusaClient.post(`/admin/custom/vendors/product-types`, body, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response.data;
+    }
+
+    async getVendorProductType(vendorId: string, params: VendorListParams) {
+
+        const path = this.initQuery(params, `/admin/custom/vendors/product-types`);
+
+        const response = await this.medusaClient.get(path, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response;
+    }
 }
