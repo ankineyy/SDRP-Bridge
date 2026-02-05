@@ -57,7 +57,7 @@ export class AdminProxyController {
 export class AuthProxyController {
   private readonly logger = new Logger(AuthProxyController.name);
 
-  constructor(private readonly proxyService: ProxyService) {}
+  constructor(private readonly proxyService: ProxyService) { }
 
   /**
    * Catch-all route for /auth/*

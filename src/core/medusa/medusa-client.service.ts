@@ -20,7 +20,7 @@ export interface MedusaRequestConfig extends AxiosRequestConfig {
   /** User token for Bearer authentication (used with published key) */
   userToken?: string;
 
-  x_api_vendor?: string
+  x_api_vendor?: string;
 }
 
 @Injectable()
@@ -77,7 +77,6 @@ export class MedusaClientService implements OnModuleInit {
       : undefined;
     // Apply authentication based on type
     this.applyAuth(headers, authType, userToken);
-
 
     this.logger.debug(`Forwarding ${req.method} ${path} to Medusa (auth: ${authType})`);
 

@@ -3,9 +3,9 @@ import { MedusaClientService } from '../../core/medusa';
 import { MedusaProduct, MedusaPaginatedResponse } from '../../common/interfaces';
 
 
-export interface VendorProductCategoriesListParams {
-    limit?: number;
-    page?: number;
+export interface VendorListParams {
+    skip?: number;
+    take?: number;
     q?: string;
 }
 
@@ -15,6 +15,20 @@ export class VendorService {
 
     constructor(private readonly medusaClient: MedusaClientService) { }
 
+    initQuery(params: VendorListParams, path: string) {
+        const queryParams = new URLSearchParams();
+
+        if (params?.skip) queryParams.append('skip', params.skip.toString());
+        if (params?.take) queryParams.append('take', params.take.toString());
+        if (params?.q) queryParams.append('q', params.q.toString());
+
+        const queryString = queryParams.toString();
+
+        const result = queryString ? path + `?${queryString}` : path;
+
+        return result;
+    }
+
     async createVendorSaleChannel(vendorId: string, body: any) {
 
         const response = await this.medusaClient.post(`/admin/custom/vendors/sales-channels`, body, {
@@ -22,26 +36,20 @@ export class VendorService {
             x_api_vendor: vendorId
         });
 
-        return {
-            status: "success",
-            message: "Thành công",
-            data: response.data
-        };
+        return response;
     }
 
 
-    async getVendorSaleChannel(vendorId: string) {
+    async getVendorSaleChannel(vendorId: string, params: VendorListParams) {
 
-        const response = await this.medusaClient.get(`/admin/custom/vendors/sales-channels`, {
+        const path = this.initQuery(params, `/admin/custom/vendors/sales-channels`);
+
+        const response = await this.medusaClient.get(path, {
             authType: "secret",
             x_api_vendor: vendorId
         });
 
-        return {
-            status: "success",
-            message: "Thành công",
-            data: response.data
-        };
+        return response;
     }
 
 
@@ -52,43 +60,41 @@ export class VendorService {
             x_api_vendor: vendorId
         });
 
-        return {
-            status: "success",
-            message: "Thành công",
-            data: response.data
-        };
+        return response;
     }
 
-    async getVendorStockLocation(vendorId: string) {
+    async getVendorStockLocation(vendorId: string, params: VendorListParams) {
 
-        const response = await this.medusaClient.get(`/admin/custom/vendors/stock-locations`, {
-            authType: "secret",
-            x_api_vendor: vendorId
-        });
-
-        return {
-            status: "success",
-            message: "Thành công",
-            data: response.data
-        };
-    }
-
-    async getVendorProductCategories(vendorId: string, params: VendorProductCategoriesListParams) {
-
-        const queryParams = new URLSearchParams();
-
-        if (params?.limit) queryParams.append('limit', params.limit.toString());
-        if (params?.page) queryParams.append('page', params.page.toString());
-
-        const queryString = queryParams.toString();
-
-        const path = queryString ? `/admin/custom/vendors/product-categories?${queryString}` : `/admin/custom/vendors/product-categories`;
+        const path = this.initQuery(params, `/admin/custom/vendors/stock-locations`);
 
         const response = await this.medusaClient.get(path, {
             authType: "secret",
             x_api_vendor: vendorId
         });
 
-        return response.data;
+        return response;
+    }
+
+
+    async createVendorProductCategories(vendorId: string, body: any) {
+
+        const response = await this.medusaClient.post(`/admin/custom/vendors/product-categories`, body, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response;
+    }
+
+    async getVendorProductCategories(vendorId: string, params: VendorListParams) {
+
+        const path = this.initQuery(params, `/admin/custom/vendors/product-categories`);
+
+        const response = await this.medusaClient.get(path, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response;
     }
 }
