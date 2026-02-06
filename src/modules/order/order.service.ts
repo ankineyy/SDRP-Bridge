@@ -24,9 +24,9 @@ export class OrderService {
             ...params,
         });
     }
-    async createDraftOrder(id: string, vendorId: string, body: any) {
+    async editDraftOrder(id: string, vendorId: string, body: any) {
 
-        const response = await this.medusaClient.patch(`/admin/custom/orders/${id}`, body, {
+        const response = await this.medusaClient.post(`/admin/custom/orders/${id}`, body, {
             authType: "secret",
             x_api_vendor: vendorId
         });

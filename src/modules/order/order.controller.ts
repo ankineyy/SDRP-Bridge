@@ -48,10 +48,10 @@ export class OrderController {
         });
     }
 
-    @Patch(":id/draft")
-    async createDraftOrder(@Param("id") id: string, @Body() order: any, @Req() req: Request) {
+    @Post(":id/draft")
+    async editDraftOrder(@Param("id") id: string, @Body() order: any, @Req() req: Request) {
         const vendorId = req.headers["x-api-vendor"] as string;
-        return await this.orderService.createDraftOrder(id, vendorId, order);
+        return await this.orderService.editDraftOrder(id, vendorId, order);
     }
 
 }   
