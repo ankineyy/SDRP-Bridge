@@ -8,6 +8,7 @@ import {
     Res,
     Post,
     Body,
+    Patch,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ProxyService } from '../../core/proxy';
@@ -45,6 +46,12 @@ export class OrderController {
             limit: limit ? Number(limit) : 10,
             sales_channel_id: salesChannelIds
         });
+    }
+
+    @Patch(":id/draft")
+    async createDraftOrder(@Param("id") id: string, @Body() order: any, @Req() req: Request) {
+        const vendorId = req.headers["x-api-vendor"] as string;
+        return await this.orderService.createDraftOrder(id, vendorId, order);
     }
 
 }   
