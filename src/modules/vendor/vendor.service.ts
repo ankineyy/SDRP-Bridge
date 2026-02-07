@@ -151,4 +151,26 @@ export class VendorService {
 
         return response;
     }
+
+    async createVendorCustomerGroup(vendorId: string, body: any) {
+
+        const response = await this.medusaClient.post(`/admin/custom/vendors/customer-groups`, body, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response.data;
+    }
+
+    async getVendorCustomerGroup(vendorId: string, params: VendorListParams) {
+
+        const path = this.initQuery(params, `/admin/custom/vendors/customer-groups`);
+
+        const response = await this.medusaClient.get(path, {
+            authType: "secret",
+            x_api_vendor: vendorId
+        });
+
+        return response;
+    }
 }

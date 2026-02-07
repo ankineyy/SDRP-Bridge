@@ -29,22 +29,17 @@ export class OrderController {
     ) { }
 
     @Get()
-    async getVendorProductCollections(@Query('fields') fields?: string,
+    async getVendorOrders(@Req() req: Request,
         @Query('offset') offset?: number,
         @Query('limit') limit?: number,
-        @Query('sales_channel_id') sales_channel_id?: string[]) {
+        @Query('sales_channel_id') sales_channel_id?: string) {
 
-        const salesChannelIds = sales_channel_id
-            ? Array.isArray(sales_channel_id)
-                ? sales_channel_id
-                : [sales_channel_id]
-            : undefined;
+        const vendorId = req.headers["x-api-vendor"] as string;
 
-        return await this.orderService.getAllOrder({
-            fields,
+        return await this.orderService.getAllOrder(vendorId, {
             offset: offset ? Number(offset) : 0,
             limit: limit ? Number(limit) : 10,
-            sales_channel_id: salesChannelIds
+            sales_channel_id: sales_channel_id
         });
     }
 

@@ -168,4 +168,29 @@ export class VendorController {
 
     }
 
+    @Get("customer-groups")
+    async getVendorCustomerGroups(@Req() req: Request, @Query() query: VendorListParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.getVendorCustomerGroup(vendor_id, query);
+    }
+
+    @Post("customer-groups")
+    async createVendorCustomerGroups(@Req() req: Request, @Body() body: any) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        if (!vendor_id) {
+            throw new BadRequestException("x-api-vendor Invalid!");
+        }
+
+        return await this.vendorService.createVendorCustomerGroup(vendor_id, body);
+
+    }
+
 }
