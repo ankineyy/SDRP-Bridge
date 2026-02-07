@@ -80,3 +80,11 @@ export interface MedusaOrder {
   customer_id: string;
   total: number;
 }
+
+export interface StockLocationLevelUpdate {
+  inventory_level_id: string;
+  inventory_item_id: string;
+  location_id: string;
+  variant_id: string;
+  stocked_quantity: number;
+}
