@@ -10,3 +10,8 @@ export const IS_PUBLIC_KEY = 'isPublic';
  * healthCheck() { return { status: 'ok' }; }
  */
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
+
+
+export const REQUIRE_X_API_VENDOR = 'REQUIRE_X_API_VENDOR';
+
+export const RequireXApiVendor = () => SetMetadata(REQUIRE_X_API_VENDOR, true);

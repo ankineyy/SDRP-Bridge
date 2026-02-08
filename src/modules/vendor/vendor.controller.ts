@@ -14,12 +14,14 @@ import { Request, Response } from 'express';
 import { ProxyService } from '../../core/proxy';
 import { SkipGlobalInterceptors } from '../../common/decorators/skip-global-interceptors.decorator';
 import { VendorListParams, VendorService } from './vendor.service';
+import { RequireXApiVendor } from 'src/common';
 /**
  * Product Controller - Admin API for product management
  *
  * Uses secret key authentication for admin operations
  */
 
+@RequireXApiVendor()
 @Controller('custom/admin/vendors')
 export class VendorController {
     private readonly logger = new Logger(VendorController.name);
@@ -29,15 +31,10 @@ export class VendorController {
         private readonly vendorService: VendorService
     ) { }
 
-
     @Get("sales-channel")
     async getVendorSaleChannel(@Req() req: Request, @Query() query: VendorListParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
-
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
 
         return await this.vendorService.getVendorSaleChannel(vendor_id, query);
 
@@ -48,10 +45,6 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
         return await this.vendorService.createVendorSaleChannel(vendor_id, body);
     }
 
@@ -59,10 +52,6 @@ export class VendorController {
     async getVendorStockLocation(@Req() req: Request, @Query() query: VendorListParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
-
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
 
         return await this.vendorService.getVendorStockLocation(vendor_id, query);
 
@@ -73,10 +62,6 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
         return await this.vendorService.createVendorStockLocation(vendor_id, body);
 
     }
@@ -86,10 +71,6 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
         return await this.vendorService.getVendorProductCategories(vendor_id, query);
     }
 
@@ -97,10 +78,6 @@ export class VendorController {
     async createVendorProductCategories(@Req() req: Request, @Body() body: any) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
-
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
 
         return await this.vendorService.createVendorProductCategories(vendor_id, body);
 
