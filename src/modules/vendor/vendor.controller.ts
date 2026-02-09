@@ -13,8 +13,19 @@ import {
 import { Request, Response } from 'express';
 import { ProxyService } from '../../core/proxy';
 import { SkipGlobalInterceptors } from '../../common/decorators/skip-global-interceptors.decorator';
-import { VendorListParams, VendorService } from './vendor.service';
+import { VendorService } from './vendor.service';
 import { RequireXApiVendor } from 'src/common';
+import { VendorCustomerService } from './customer/customer.service';
+import { VendorCampaignService } from './campaign/campaign.service';
+import { VendorPromotionService } from './promotion/promotion.service';
+import { QueryParams } from 'src/common/interfaces/query.interface';
+import { VendorSalesChannelService } from './sales-channel/sales-channel.service';
+import { StockLocationService } from './stock-location/stock-location.service';
+import { VendorProductCategoryService } from './product-category/product-category.service';
+import { VendorProductCollectionService } from './product-collection/product-collection.service';
+import { VendorProductTagService } from './product-tag/product-tag.service';
+import { VendorProductTypeService } from './product-type/product-type.service';
+import { VendorCustomerGroupService } from './customer-group/customer-group.service';
 /**
  * Product Controller - Admin API for product management
  *
@@ -28,15 +39,25 @@ export class VendorController {
 
     constructor(
         private readonly proxyService: ProxyService,
-        private readonly vendorService: VendorService
+        private readonly vendorService: VendorService,
+        private readonly vendorCustomerService: VendorCustomerService,
+        private readonly vendorPromotionService: VendorPromotionService,
+        private readonly vendorCampaignService: VendorCampaignService,
+        private readonly vendorSalesChannelService: VendorSalesChannelService,
+        private readonly stockLocationService: StockLocationService,
+        private readonly vendorProductCategoryService: VendorProductCategoryService,
+        private readonly vendorProductCollectionService: VendorProductCollectionService,
+        private readonly vendorProductTagService: VendorProductTagService,
+        private readonly vendorProductTypeService: VendorProductTypeService,
+        private readonly vendorCustomerGroupService: VendorCustomerGroupService,
     ) { }
 
     @Get("sales-channel")
-    async getVendorSaleChannel(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorSaleChannel(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        return await this.vendorService.getVendorSaleChannel(vendor_id, query);
+        return await this.vendorSalesChannelService.getVendorSaleChannel(vendor_id, query);
 
     }
 
@@ -45,15 +66,15 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        return await this.vendorService.createVendorSaleChannel(vendor_id, body);
+        return await this.vendorSalesChannelService.createVendorSaleChannel(vendor_id, body);
     }
 
     @Get("stock-location")
-    async getVendorStockLocation(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorStockLocation(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        return await this.vendorService.getVendorStockLocation(vendor_id, query);
+        return await this.stockLocationService.getVendorStockLocation(vendor_id, query);
 
     }
 
@@ -62,16 +83,16 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        return await this.vendorService.createVendorStockLocation(vendor_id, body);
+        return await this.stockLocationService.createVendorStockLocation(vendor_id, body);
 
     }
 
     @Get("product-categories")
-    async getVendorProductCategories(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorProductCategories(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        return await this.vendorService.getVendorProductCategories(vendor_id, query);
+        return await this.vendorProductCategoryService.getVendorProductCategories(vendor_id, query);
     }
 
     @Post("product-categories")
@@ -79,12 +100,12 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        return await this.vendorService.createVendorProductCategories(vendor_id, body);
+        return await this.vendorProductCategoryService.createVendorProductCategories(vendor_id, body);
 
     }
 
     @Get("product-collections")
-    async getVendorProductCollections(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorProductCollections(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
@@ -92,11 +113,11 @@ export class VendorController {
             throw new BadRequestException("x-api-vendor Invalid!");
         }
 
-        return await this.vendorService.getVendorProductCollection(vendor_id, query);
+        return await this.vendorProductCollectionService.getVendorProductCollection(vendor_id, query);
     }
 
     @Get("product-tags")
-    async getVendorProductTags(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorProductTags(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
@@ -104,7 +125,7 @@ export class VendorController {
             throw new BadRequestException("x-api-vendor Invalid!");
         }
 
-        return await this.vendorService.getVendorProductTag(vendor_id, query);
+        return await this.vendorProductTagService.getVendorProductTag(vendor_id, query);
     }
 
     @Post("product-tags")
@@ -112,24 +133,16 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
-        return await this.vendorService.createVendorProductTag(vendor_id, body);
+        return await this.vendorProductTagService.createVendorProductTag(vendor_id, body);
 
     }
 
     @Get("product-types")
-    async getVendorProductTypes(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorProductTypes(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
-        return await this.vendorService.getVendorProductType(vendor_id, query);
+        return await this.vendorProductTypeService.getVendorProductType(vendor_id, query);
     }
 
     @Post("product-types")
@@ -137,24 +150,16 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
-        return await this.vendorService.createVendorProductType(vendor_id, body);
+        return await this.vendorProductTypeService.createVendorProductType(vendor_id, body);
 
     }
 
     @Get("customer-groups")
-    async getVendorCustomerGroups(@Req() req: Request, @Query() query: VendorListParams) {
+    async getVendorCustomerGroups(@Req() req: Request, @Query() query: QueryParams) {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
-
-        return await this.vendorService.getVendorCustomerGroup(vendor_id, query);
+        return await this.vendorCustomerGroupService.getVendorCustomerGroup(vendor_id, query);
     }
 
     @Post("customer-groups")
@@ -162,12 +167,34 @@ export class VendorController {
 
         const vendor_id = req.headers["x-api-vendor"] as string;
 
-        if (!vendor_id) {
-            throw new BadRequestException("x-api-vendor Invalid!");
-        }
+        return await this.vendorCustomerGroupService.createVendorCustomerGroup(vendor_id, body);
 
-        return await this.vendorService.createVendorCustomerGroup(vendor_id, body);
+    }
 
+    @Get("customers")
+    async getVendorCustomers(@Req() req: Request, @Query() query: QueryParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        return await this.vendorCustomerService.getVendorCustomers(vendor_id, query);
+    }
+
+
+    @Get("campaigns")
+    async getVendorCampaigns(@Req() req: Request, @Query() query: QueryParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        return await this.vendorCampaignService.getVendorCampaigns(vendor_id, query);
+    }
+
+
+    @Get("promotions")
+    async getVendorPromotions(@Req() req: Request, @Query() query: QueryParams) {
+
+        const vendor_id = req.headers["x-api-vendor"] as string;
+
+        return await this.vendorPromotionService.getVendorPromotions(vendor_id, query);
     }
 
 }
