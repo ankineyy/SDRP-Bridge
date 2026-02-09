@@ -20,7 +20,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { VendorModule } from './modules/vendor';
 import { OrderModule } from './modules/order/order.module';
-
+import { InventoryModule } from './modules/inventory/inventory.module';
 @Module({
   imports: [
     // Configuration with environment validation
@@ -38,6 +38,7 @@ import { OrderModule } from './modules/order/order.module';
     ProductModule,
     VendorModule,
     OrderModule,
+    InventoryModule,
     // Add more modules here as needed:
     // CustomerModule,
     // OrderModule,
