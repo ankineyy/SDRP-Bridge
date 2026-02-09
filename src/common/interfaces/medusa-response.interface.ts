@@ -88,3 +88,9 @@ export interface StockLocationLevelUpdate {
   variant_id: string;
   stocked_quantity: number;
 }
+
+export interface GoodsReceiptCreate {
+  title: string;
+  type: string;
+  items: StockLocationLevelUpdate[];
+}

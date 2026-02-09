@@ -15,9 +15,8 @@ import { ProductService, ProductListParams } from './product.service';
 import { ProxyService } from '../../core/proxy';
 import { SkipGlobalInterceptors } from '../../common/decorators/skip-global-interceptors.decorator';
 import { VariantAvailabilityDto } from './dto/product.dto';
-import { StockService } from './stock/stock.service';
-import { StockLocationLevelUpdate } from '../../common/interfaces';
-import { UpdateStockDto } from './stock/dto/update-stock.dto';
+import { GoodsReceiptService } from '../inventory/goods-receipt/goods-receipt.service';
+
 /**
  * Product Controller - Admin API for product management
  *
@@ -30,7 +29,6 @@ export class ProductController {
   constructor(
     private readonly productService: ProductService,
     private readonly proxyService: ProxyService,
-    private readonly stockService: StockService,
   ) { }
 
   /**
@@ -43,15 +41,6 @@ export class ProductController {
     return this.productService.listProducts(query);
   }
 
-  @Post('stock/update-quantity')
-  async updateStockQuantity(@Body() body: UpdateStockDto, @Req() req: Request) {
-           const vendorId = req.headers["x-api-vendor"] as string;
-    
-            if (!vendorId) {
-                throw new BadRequestException("x-api-vendor Invalid!");
-            }
-    return this.stockService.updateStockLevel(vendorId, body);
-  }
 
   /**
    * Get product by ID
