@@ -46,7 +46,7 @@ export class ProductController {
    * Get product by ID
    * PASS-THROUGH with caching
    */
-  
+
   @Get(':id')
   async getProduct(@Param('id') id: string) {
     const product = await this.productService.getProduct(id);
@@ -94,6 +94,12 @@ export class ProductController {
 
     return await this.productService.getVariantAvailability(body.variant_id, body.sales_channel_id);
 
+  }
+
+  @Get('variant/:id')
+  async getProductVariantDetail(@Param('id') id: string) {
+
+    return await this.productService.getDetailProductVariant(id);
   }
 
   /**

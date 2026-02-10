@@ -61,7 +61,7 @@ export class ProductService {
    * Get product by ID
    */
   async getProduct(productId: string): Promise<MedusaProduct> {
-    const response = await this.medusaClient.get<{ product: MedusaProduct }>(
+    const response = await this.medusaClient.get<{ product: MedusaProduct; }>(
       `/admin/products/${productId}`,
     );
     return response.data.product;
@@ -71,7 +71,7 @@ export class ProductService {
    * Get product by handle
    */
   async getProductByHandle(handle: string): Promise<MedusaProduct | null> {
-    const response = await this.medusaClient.get<{ products: MedusaProduct[] }>(
+    const response = await this.medusaClient.get<{ products: MedusaProduct[]; }>(
       `/admin/products?handle=${handle}&limit=1`,
       {
         authType: "secret",
@@ -85,7 +85,7 @@ export class ProductService {
    * Search products
    */
   async searchProducts(query: string, limit = 10): Promise<MedusaProduct[]> {
-    const response = await this.medusaClient.get<{ products: MedusaProduct[] }>(
+    const response = await this.medusaClient.get<{ products: MedusaProduct[]; }>(
       `/admin/products?q=${encodeURIComponent(query)}&limit=${limit}`,
       {
         authType: "secret",
@@ -99,11 +99,20 @@ export class ProductService {
     const payload = {
       variant_id: variantId,
       sales_channel_id: salesChannelId
-    }
+    };
 
     const response = await this.medusaClient.post(`/admin/custom/products/variants/availability`, payload, {
       authType: "secret",
-    })
+    });
+    return response.data;
+  }
+
+
+  async getDetailProductVariant(variantId: string) {
+
+    const response = await this.medusaClient.get(`/admin/custom/products/variants/${variantId}`, {
+      authType: "secret",
+    });
     return response.data;
   }
 

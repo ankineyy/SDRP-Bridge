@@ -1,11 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { QueryParams } from 'src/common/interfaces/query.interface';
+import { initQuery } from 'src/common/utils/init-query.util';
 import { MedusaClientService } from 'src/core';
-export interface VendorListParams {
-    skip?: number;
-    take?: number;
-    q?: string;
-}
-
 @Injectable()
 export class VendorCustomerService {
     private readonly logger = new Logger(VendorCustomerService.name);
@@ -14,23 +10,9 @@ export class VendorCustomerService {
 
     }
 
-    initQuery(params: VendorListParams, path: string) {
-        const queryParams = new URLSearchParams();
+    async getVendorCustomers(vendorId: string, params: QueryParams) {
 
-        if (params?.skip) queryParams.append('skip', params.skip.toString());
-        if (params?.take) queryParams.append('take', params.take.toString());
-        if (params?.q) queryParams.append('q', params.q.toString());
-
-        const queryString = queryParams.toString();
-
-        const result = queryString ? path + `?${queryString}` : path;
-
-        return result;
-    }
-
-    async getVendorCustomers(vendorId: string, params: VendorListParams) {
-
-        const path = this.initQuery(params, `/admin/custom/vendors/customers`);
+        const path = initQuery(params, `/admin/custom/vendors/customers`);
 
         const response = await this.medusaClient.get(path, {
             authType: "secret",
