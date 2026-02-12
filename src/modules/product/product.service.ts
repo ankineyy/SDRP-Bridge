@@ -108,12 +108,21 @@ export class ProductService {
   }
 
 
-  async getDetailProductVariant(variantId: string) {
+  async getDetailProductVariant(inventoryItemId: string) {
 
-    const response = await this.medusaClient.get(`/admin/custom/products/variants/${variantId}`, {
+    const response = await this.medusaClient.get(`/admin/custom/products/variants/inventory-item/${inventoryItemId}`, {
       authType: "secret",
     });
     return response.data;
   }
 
+
+  async getDetailProduct(productId: string, vendorId: string) {
+
+    const response = await this.medusaClient.get(`/admin/custom/products/${productId}`, {
+      authType: "secret",
+      x_api_vendor: vendorId
+    });
+    return response.data;
+  }
 }

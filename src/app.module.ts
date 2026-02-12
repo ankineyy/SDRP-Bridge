@@ -21,6 +21,8 @@ import { AppService } from './app.service';
 import { VendorModule } from './modules/vendor';
 import { OrderModule } from './modules/order/order.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
+import { APP_GUARD } from '@nestjs/core';
+import { RequireXApiVendorGuard } from './core/guards/x-api-vendor.guard';
 @Module({
   imports: [
     // Configuration with environment validation
@@ -54,7 +56,10 @@ import { InventoryModule } from './modules/inventory/inventory.module';
   ],
 
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, {
+    provide: APP_GUARD,
+    useClass: RequireXApiVendorGuard,
+  },],
   exports: [],
 })
 export class AppModule { }

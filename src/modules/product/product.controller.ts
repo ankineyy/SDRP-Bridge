@@ -16,6 +16,7 @@ import { ProxyService } from '../../core/proxy';
 import { SkipGlobalInterceptors } from '../../common/decorators/skip-global-interceptors.decorator';
 import { VariantAvailabilityDto } from './dto/product.dto';
 import { GoodsReceiptService } from '../inventory/goods-receipt/goods-receipt.service';
+import { RequireXApiVendor } from 'src/common';
 
 /**
  * Product Controller - Admin API for product management
@@ -96,11 +97,20 @@ export class ProductController {
 
   }
 
-  @Get('variant/:id')
+  @Get('variant/inventory-item/:id')
   async getProductVariantDetail(@Param('id') id: string) {
 
     return await this.productService.getDetailProductVariant(id);
   }
+
+  @RequireXApiVendor()
+  @Get('detail/:id')
+  async getDetailProduct(@Param('id') id: string, @Req() req: Request) {
+    const vendorId = req.headers['x-api-vendor'] as string;
+
+    return await this.productService.getDetailProduct(id, vendorId);
+  }
+
 
   /**
    * All other product endpoints - forward to Medusa
