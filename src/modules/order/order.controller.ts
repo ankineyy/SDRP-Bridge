@@ -49,4 +49,10 @@ export class OrderController {
         return await this.orderService.editDraftOrder(id, vendorId, order);
     }
 
+
+    @Get(":id/draft")
+    async getOrderDetail(@Param("id") id: string, @Req() req: Request) {
+        const vendorId = req.headers["x-api-vendor"] as string;
+        return await this.orderService.getOrderDetail(id, vendorId);
+    }
 }   
