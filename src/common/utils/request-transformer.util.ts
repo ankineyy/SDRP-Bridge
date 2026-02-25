@@ -91,18 +91,30 @@ export function getClientIp(request: Request): string {
 /**
  * Build full proxy URL
  */
+function appendParams(url: URL, key: string, value: any) {
+    if (value === undefined || value === null) return;
+
+    if (Array.isArray(value)) {
+        value.forEach((v) => url.searchParams.append(`${key}[]`, String(v)));
+        return;
+    }
+
+    if (typeof value === 'object') {
+        for (const [k, v] of Object.entries(value)) {
+            appendParams(url, `${key}[${k}]`, v);
+        }
+        return;
+    }
+
+    url.searchParams.append(key, String(value));
+}
+
 export function buildProxyUrl(baseUrl: string, path: string, query?: Record<string, any>): string {
     const url = new URL(path, baseUrl);
 
     if (query) {
         for (const [key, value] of Object.entries(query)) {
-            if (value !== undefined && value !== null) {
-                if (Array.isArray(value)) {
-                    value.forEach((v) => url.searchParams.append(`${key}[]`, String(v)));
-                } else {
-                    url.searchParams.append(key, String(value));
-                }
-            }
+            appendParams(url, key, value);
         }
     }
 
